@@ -40,6 +40,7 @@ LocalPlayer.CharacterAdded:Connect(function(NewCharacter)
 end)
 LocalPlayer.CharacterRemoving:Connect(function()
     Character,Torso,HumanoidRootPart,Neck,Humanoid,RootJoint,RightShoulder,Animator,LoadedGrabAnimation=nil,nil,nil,nil,nil,nil,nil,nil,nil
+    if workspace:FindFirstChild("GrabParts") then workspace.GrabParts:Destroy() end
 end)
 
 Look.OnClientEvent:Connect(function(Player,NeckC0Target,RootC0Target,ShoulderC0Target,Speed)
@@ -175,12 +176,12 @@ local function GetInputDirection()
 end
 
 local GrabNotifyEvent,IsGrabbing=CharacterAndBeamMove:WaitForChild("GrabNotifyEvent"),false
-GrabNotifyEvent.Event:Connect(function(Grabbing)
+GrabNotifyEvent.Event:Connect(function(Grabbing) IsGrabbing=Grabbing
     if LoadedGrabAnimation and Animator and Grabbing then
-        while Grabbing and task.wait(0.05) do
-            if Humanoid.SeatPart or not Humanoid.Sit then
+        while Grabbing and task.wait() do
+            if Humanoid and not Humanoid.SeatPart and not Humanoid.Sit and workspace:FindFirstChild("GrabParts") then
                 if not LoadedGrabAnimation.IsPlaying then LoadedGrabAnimation:Play() end
-            elseif LoadedGrabAnimation.IsPlaying then
+            else
                 LoadedGrabAnimation:Stop()
             end
         end
