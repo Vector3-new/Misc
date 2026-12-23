@@ -76,13 +76,6 @@ Look.OnClientEvent:Connect(function(Player,NeckC0Target,RootC0Target,ShoulderC0T
     end
 end)
 
-local function DestroyOtherPlayersGrabLine(Player)
-    if Player~=Players.LocalPlayer then
-        local GrabParts=Player.Character:FindFirstChild("GrabParts")
-        if GrabParts then GrabParts:Destroy() end
-    end
-end
-
 local LowQualityMode=false
 CharacterAndBeamMove:WaitForChild("LowQualityMode").Event:Connect(function() LowQualityMode=true end)
 
@@ -180,8 +173,8 @@ GrabNotifyEvent.Event:Connect(function(Grabbing) IsGrabbing=Grabbing
     if LoadedGrabAnimation and Animator and Grabbing then
         while Grabbing and task.wait() do
             if Humanoid and not Humanoid.SeatPart and not Humanoid.Sit and workspace:FindFirstChild("GrabParts") then
-                if not LoadedGrabAnimation.IsPlaying then LoadedGrabAnimation:Play() end
-            else
+                if LoadedGrabAnimation and not LoadedGrabAnimation.IsPlaying then LoadedGrabAnimation:Play() end
+            elseif LoadedGraAnimation then
                 LoadedGrabAnimation:Stop()
             end
         end
