@@ -35,7 +35,7 @@ LocalPlayer.CharacterAdded:Connect(function(NewCharacter)
     Character=NewCharacter
     Torso,HumanoidRootPart,Humanoid=Character:WaitForChild("Torso"),Character:WaitForChild("HumanoidRootPart"),Character:WaitForChild("Humanoid")
     Neck,RootJoint,RightShoulder,Animator=Torso:WaitForChild("Neck"),HumanoidRootPart:WaitForChild("RootJoint"),Torso:WaitForChild("Right Shoulder"),Humanoid:WaitForChild("Animator")
-    NeckY,NeckC0=Neck.C0.Y,Neck.C0
+    NeckC0,NeckY=Neck.C0,Neck.C0.Y
     LoadedGrabAnimation=Animator:LoadAnimation(GrabAnimation)
 end)
 LocalPlayer.CharacterRemoving:Connect(function()
@@ -44,34 +44,26 @@ LocalPlayer.CharacterRemoving:Connect(function()
 end)
 
 Look.OnClientEvent:Connect(function(Player,NeckC0Target,RootC0Target,ShoulderC0Target,Speed)
-    local Torso=Player.Character:WaitForChild("Torso")
-    local Neck,RightShoulder=Torso:WaitForChild("Neck"),Torso:WaitForChild("Right Shoulder")
-    local RootJoint=Player.Character:WaitForChild("HumanoidRootPart"):WaitForChild("RootJoint")
-    if Neck and RootJoint then
+    local Torso,HumanoidRootPart=Player.Character:FindFirstChild("Torso"),Player.Character:FindFirstChild("HumanoidRootPart")
+    if not Torso or not HumanoidRootPart then return end
+    local Neck,RightShoulder,RootJoint=Torso:FindFirstChild("Neck"),Torso:FindFirstChild("Right Shoulder"),HumanoidRootPart:FindFirstChild("RootJoint")
+    if Neck and RightShoulder and RootJoint then
         if Speed=="lowest" then
             TweenService:Create(Neck,TweenInfo.new(1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=NeckC0Target}):Play()
             TweenService:Create(RootJoint,TweenInfo.new(1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=RootC0Target}):Play()
-            if ShoulderC0Target~=nil and RightShoulder then
-                TweenService:Create(RightShoulder,TweenInfo.new(1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=ShoulderC0Target}):Play()
-            end
+            if ShoulderC0Target~=nil then TweenService:Create(RightShoulder,TweenInfo.new(1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=ShoulderC0Target}):Play() end
         elseif Speed=="low" then
             TweenService:Create(Neck,TweenInfo.new(0.5,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=NeckC0Target}):Play()
             TweenService:Create(RootJoint,TweenInfo.new(0.5,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=RootC0Target}):Play()
-            if ShoulderC0Target~=nil and RightShoulder then
-                TweenService:Create(RightShoulder,TweenInfo.new(0.5,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=ShoulderC0Target}):Play()
-            end
+            if ShoulderC0Target~=nil then TweenService:Create(RightShoulder,TweenInfo.new(0.5,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=ShoulderC0Target}):Play() end
         elseif Speed=="medium" then
             TweenService:Create(Neck,TweenInfo.new(0.25,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=NeckC0Target}):Play()
             TweenService:Create(RootJoint,TweenInfo.new(0.25,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=RootC0Target}):Play()
-            if ShoulderC0Target~=nil and RightShoulder then
-                TweenService:Create(RightShoulder,TweenInfo.new(0.25,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=ShoulderC0Target}):Play()
-            end
+            if ShoulderC0Target~=nil then TweenService:Create(RightShoulder,TweenInfo.new(0.25,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=ShoulderC0Target}):Play() end
         elseif Speed=="high" then
             TweenService:Create(Neck,TweenInfo.new(0.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=NeckC0Target}):Play()
             TweenService:Create(RootJoint,TweenInfo.new(0.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=RootC0Target}):Play()
-            if ShoulderC0Target~=nil and RightShoulder then
-                TweenService:Create(RightShoulder,TweenInfo.new(0.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=ShoulderC0Target}):Play()
-            end
+            if ShoulderC0Target~=nil then TweenService:Create(RightShoulder,TweenInfo.new(0.1,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,0,false,0),{C0=ShoulderC0Target}):Play() end
         end
     end
 end)
@@ -81,12 +73,13 @@ CharacterAndBeamMove:WaitForChild("LowQualityMode").Event:Connect(function() Low
 
 CreateGrabLine.OnClientEvent:Connect(function(Player,Part,Attach)
     local IsBasePart,IsCFrame=Part and typeof(Part)=="Instance" and Part:IsA("BasePart"),Attach and typeof(Attach)=="CFrame"
-    if Player~=Players.LocalPlayer and IsBasePart and Part.CanQuery and IsCFrame and (Vector3.zero-Attach.Position).Magnitude<10000 then
-        local GrabParts=Player.Character:FindFirstChild("GrabParts")
-        if GrabParts then GrabParts:Destroy() end
-
-        local GrabPartsClone=ReplicatedFirst:WaitForChild("GrabParts"):Clone()
-        local Position=(Part.CFrame*Attach).Position
+    if Player~=Players.LocalPlayer and Player.Character and IsBasePart and Part.CanQuery and IsCFrame and (Vector3.zero-Attach.Position).Magnitude<10000 then
+        if Player.Character:FindFirstChild("GrabParts") then Player.Character.GrabParts:Destroy() end
+        local Head,Torso,RightArm,BeamColor,FartherReach=Player.Character:FindFirstChild("Head"),Player.Character:FindFirstChild("Torso"),Player.Character:FindFirstChild("Right Arm"),Player:FindFirstChild("BeamColor"),Player:FindFirstChild("FartherReach")
+        if not Head or not Torso or not RightArm or not BeamColor then return end
+        local BodyFrontAttachment,RightGripAttachment,ColorSequenceHolder,BallColorHolder=Torso:FindFirstChild("BodyFrontAttachment"),RightArm:FindFirstChild("RightGripAttachment"),BeamColor:FindFirstChild("ColorSequenceHolder"),BeamColor:FindFirstChild("BallColorHolder")
+        if not BodyFrontAttachment or not RightGripAttachment or not ColorSequenceHolder or not BallColorHolder then return end
+        local GrabPartsClone,Position=ReplicatedFirst.GrabParts:Clone(),(Part.CFrame*Attach).Position
 
         if LowQualityMode then
             GrabPartsClone.GrabPart.LowQualityGrabPartBall.Transparency=0
@@ -94,29 +87,21 @@ CreateGrabLine.OnClientEvent:Connect(function(Player,Part,Attach)
             GrabPartsClone.BeamPart.GrabBeam.Segments=20
         end
 
-        local BeamColor,FartherReach=Player:WaitForChild("BeamColor"),Player:FindFirstChild("FartherReach")
-        local ColorSequenceHolder,BallColorHolder=BeamColor:WaitForChild("ColorSequenceHolder"),BeamColor:WaitForChild("BallColorHolder")
-
         if FartherReach and FartherReach.Value then
             GrabPartsClone.BeamPart.GrabBeam.Texture="rbxassetid://8933355899"
         end
 
-        for _,Value in pairs(GrabPartsClone:GetDescendants()) do
-            if Value:IsA("BasePart") then
-                Value.Color=BallColorHolder.Value
-            elseif Value:IsA("Beam") then
-                Value.Color=ColorSequenceHolder.Color
-            end
-        end
+        GrabPartsClone.GrabPart.Color=BallColorHolder.Value
+        GrabPartsClone.GrabPart.LowQualityGrabPartBall.Color=BallColorHolder.Value
+        GrabPartsClone.BeamPart.GrabBeam.Color=ColorSequenceHolder.Color
 
         GrabPartsClone.DragPart.AlignOrientation:Destroy()
         GrabPartsClone.DragPart.AlignPosition:Destroy()
 
         GrabPartsClone.DragPart.WeldConstraint.Part0=GrabPartsClone.DragPart
-        local Head=Player.Character:WaitForChild("Head",2)
         GrabPartsClone.DragPart.WeldConstraint.Part1=Head
         GrabPartsClone.DragPart.Position=Head.CFrame.LookVector*10+Head.Position
-        GrabPartsClone.BeamPart.GrabBeam.Attachment0=Player.Character:FindFirstChild("Right Arm"):FindFirstChild("RightGripAttachment")
+        GrabPartsClone.BeamPart.GrabBeam.Attachment0=RightGripAttachment
         GrabPartsClone.BeamPart.Position=Position
         GrabPartsClone.GrabPart.WeldConstraint.Part1=Part
         GrabPartsClone.GrabPart.Position=Position
@@ -125,8 +110,7 @@ CreateGrabLine.OnClientEvent:Connect(function(Player,Part,Attach)
         GrabPartsClone.GrabPart.AttachSound:Play()
         GrabPartsClone.GrabPart.BeamSound:Play()
 
-        local BodyFrontAttachment=Player.Character:WaitForChild("Torso"):WaitForChild("BodyFrontAttachment")
-        local RenderSteppedConnection=RunService.RenderStepped:Connect(function()
+        local RenderSteppedConnection=RunService.RenderStepped:Connect(function() if not GrabPartsClone then return end 
             GrabPartsClone.BeamPart.CFrame=CFrame.lookAt(GrabPartsClone.GrabPart.Position,GrabPartsClone.DragPart.Position,(Vector3.new(0,0,1)))
             GrabPartsClone.DragPart.DragAttach.WorldOrientation=BodyFrontAttachment.WorldOrientation
             local CurveSize=(GrabPartsClone.GrabPart.Position-GrabPartsClone.DragPart.Position).Magnitude*1.5
@@ -135,22 +119,20 @@ CreateGrabLine.OnClientEvent:Connect(function(Player,Part,Attach)
         end)
 
         GrabPartsClone.AncestryChanged:Connect(function()
-            if not GrabPartsClone:IsDescendantOf(workspace) then
-                RenderSteppedConnection:Disconnect()
-            end
+            if not GrabPartsClone:IsDescendantOf(workspace) then RenderSteppedConnection:Disconnect() end
         end)
     end
 end)
 
 ExtendGrabLine.OnClientEvent:Connect(function(Player,Distance)
-    if Player~=Players.LocalPlayer then
-        local GrabParts=Player.Character:FindFirstChild("GrabParts")
-        if GrabParts then GrabParts.DragPart.Position=Player.Character:WaitForChild("Head",2).CFrame.LookVector*Distance+Player.Character.Head.Position end
+    if Player~=Players.LocalPlayer and Player.Character then
+        local GrabParts,Head=Player.Character:FindFirstChild("GrabParts"),Player.Character:FindFirstChild("Head")
+        if GrabParts and Head then GrabParts.DragPart.Position=Head.CFrame.LookVector*Distance+Player.Character.Head.Position end
     end
 end)
 
 DestroyGrabLine.OnClientEvent:Connect(function(Player)
-    if Player~=Players.LocalPlayer then
+    if Player~=Players.LocalPlayer and Player.Character then
         local GrabParts=Player.Character:FindFirstChild("GrabParts")
         if GrabParts then GrabParts:Destroy() end
     end
@@ -168,13 +150,13 @@ local function GetInputDirection()
     return DirectionZ,DirectionX
 end
 
-local GrabNotifyEvent,IsGrabbing=CharacterAndBeamMove:WaitForChild("GrabNotifyEvent"),false
-GrabNotifyEvent.Event:Connect(function(Grabbing) IsGrabbing=Grabbing
-    if LoadedGrabAnimation and Animator and Grabbing then
-        while Grabbing and task.wait() do
+local IsGrabbing=false
+CharacterAndBeamMove:WaitForChild("GrabNotifyEvent").Event:Connect(function(Grabbing) IsGrabbing=Grabbing
+    if Animator and LoadedGrabAnimation and Grabbing then
+        while task.wait() and Grabbing do
             if Humanoid and not Humanoid.SeatPart and not Humanoid.Sit and workspace:FindFirstChild("GrabParts") then
-                if LoadedGrabAnimation and not LoadedGrabAnimation.IsPlaying then LoadedGrabAnimation:Play() end
-            elseif LoadedGraAnimation then
+                if not LoadedGrabAnimation.IsPlaying then LoadedGrabAnimation:Play() end
+            elseif LoadedGrabAnimation then
                 LoadedGrabAnimation:Stop()
             end
         end
@@ -185,7 +167,7 @@ end)
 RunService.RenderStepped:Connect(function()
     if HumanoidRootPart and Neck then
         local LookVector=(HumanoidRootPart.CFrame:toObjectSpace(CurrentCamera.CFrame)).lookVector
-        Neck.C0=(NewCFrame(0,NeckY,0))*Angles(4.71238898038469,0,3.141592653589793)*Angles(-Asin(LookVector.y),0,0)
+        Neck.C0=(NewCFrame(0,Neck.C0.Y,0))*Angles(4.71238898038469,0,3.141592653589793)*Angles(-Asin(LookVector.y),0,0)
     end
 end)
 
