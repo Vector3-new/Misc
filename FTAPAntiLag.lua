@@ -110,7 +110,7 @@ CreateGrabLine.OnClientEvent:Connect(function(Player,Part,Attach)
         GrabPartsClone.GrabPart.AttachSound:Play()
         GrabPartsClone.GrabPart.BeamSound:Play()
 
-        local RenderSteppedConnection=RunService.RenderStepped:Connect(function() if not GrabPartsClone then return end 
+        local RenderSteppedConnection=RunService.RenderStepped:Connect(function() if not GrabPartsClone or not GrabPartsClone:FindFirstChild("GrabPart") or not GrabPartsClone:FindFirstChild("BeamPart") or not GrabPartsClone:FindFirstChild("DragPart") then return end 
             GrabPartsClone.BeamPart.CFrame=CFrame.lookAt(GrabPartsClone.GrabPart.Position,GrabPartsClone.DragPart.Position,(Vector3.new(0,0,1)))
             GrabPartsClone.DragPart.DragAttach.WorldOrientation=BodyFrontAttachment.WorldOrientation
             local CurveSize=(GrabPartsClone.GrabPart.Position-GrabPartsClone.DragPart.Position).Magnitude*1.5
@@ -127,7 +127,7 @@ end)
 ExtendGrabLine.OnClientEvent:Connect(function(Player,Distance)
     if Player~=Players.LocalPlayer and Player.Character then
         local GrabParts,Head=Player.Character:FindFirstChild("GrabParts"),Player.Character:FindFirstChild("Head")
-        if GrabParts and Head then GrabParts.DragPart.Position=Head.CFrame.LookVector*Distance+Player.Character.Head.Position end
+        if GrabParts and GrabParts:FindFirstChild("DragPart") and Head then GrabParts.DragPart.Position=Head.CFrame.LookVector*Distance+Head.Position end
     end
 end)
 
